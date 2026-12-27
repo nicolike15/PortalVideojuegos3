@@ -20,6 +20,7 @@
             <Button Content="Iniciar Sesión" Click="IniciarSesion_Click" Height="34" Margin="0,0,0,8"/>
             <Button Content="Nuevo usuario" Click="NuevoUsuario_Click" Height="34" Margin="0,0,0,8"/>
             <Button Content="Salir" Click="Salir_Click" Height="30"/>
+            <Button Content="Acceso rápido (Pruebas)" Click="AccesoPruebas_Click" Height="28" Margin="0,8,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

@@ -26,11 +26,7 @@
                     <RowDefinition Height="45"/>
                 </Grid.RowDefinitions>
 
-
-                <!-- ============================= -->
                 <!-- CABECERA -->
-                <!-- ============================= -->
-
                 <Border Grid.Row="0"
                         Background="#172337"
                         CornerRadius="8,8,0,0">
@@ -74,51 +70,67 @@
 
                 </Border>
 
-
-                <!-- ============================= -->
                 <!-- MENÚ SUPERIOR -->
-                <!-- ============================= -->
-
                 <Border Grid.Row="1"
                         Background="#26364A">
 
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
+                    <Grid Margin="20,0">
 
-                        <Button Content="🛒  TIENDA"
-                                Width="180"
-                                Height="40"
-                                Margin="5"
-                                Background="#2563EB"
-                                Foreground="White"
-                                FontWeight="Bold"/>
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
 
-                        <Button Content="👥  COMUNIDAD"
-                                Width="180"
-                                Height="40"
-                                Margin="5"
-                                Background="#334155"
-                                Foreground="White"
-                                FontWeight="Bold"/>
+                            <Button Content="🛒  TIENDA"
+                                    Width="160"
+                                    Height="40"
+                                    Margin="5"
+                                    Background="#2563EB"
+                                    Foreground="White"
+                                    FontWeight="Bold"/>
 
-                        <Button Content="🎧  SOPORTE"
-                                Width="180"
-                                Height="40"
-                                Margin="5"
-                                Background="#334155"
-                                Foreground="White"
-                                FontWeight="Bold"/>
+                            <Button Content="👥  COMUNIDAD"
+                                    Width="160"
+                                    Height="40"
+                                    Margin="5"
+                                    Background="#334155"
+                                    Foreground="White"
+                                    FontWeight="Bold"/>
 
-                    </StackPanel>
+                            <Button Content="🎧  SOPORTE"
+                                    Width="160"
+                                    Height="40"
+                                    Margin="5"
+                                    Background="#334155"
+                                    Foreground="White"
+                                    FontWeight="Bold"/>
+
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+
+                            <TextBlock x:Name="txtCarritoResumen"
+                                       Text="Carrito: 0 (0,00 €)"
+                                       Foreground="White"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0"/>
+
+                            <Button Content="Ver Carrito"
+                                    Click="VerCarrito_Click"
+                                    Padding="10,6"
+                                    Background="#0F766E"
+                                    Foreground="White"
+                                    FontWeight="Bold"/>
+
+                        </StackPanel>
+
+                    </Grid>
 
                 </Border>
 
-
-                <!-- ============================= -->
                 <!-- CONTENIDO -->
-                <!-- ============================= -->
-
                 <Grid Grid.Row="2"
                       Margin="15">
 
@@ -127,11 +139,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- ============================= -->
                     <!-- MENÚ LATERAL -->
-                    <!-- ============================= -->
-
                     <Border Grid.Column="0"
                             BorderBrush="#CBD5E1"
                             BorderThickness="1"
@@ -162,9 +170,7 @@
                                     Margin="0,0,0,15"
                                     HorizontalContentAlignment="Left"/>
 
-
                             <Separator Margin="0,5,0,15"/>
-
 
                             <TextBlock Text="CATEGORÍAS"
                                        FontSize="16"
@@ -199,11 +205,7 @@
 
                     </Border>
 
-
-                    <!-- ============================= -->
-                    <!-- JUEGOS DESTACADOS -->
-                    <!-- ============================= -->
-
+                    <!-- JUEGOS DESTACADOS (DINÁMICOS CON TarjetaJuego) -->
                     <Border Grid.Column="1"
                             BorderBrush="#CBD5E1"
                             BorderThickness="1"
@@ -217,152 +219,27 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
+                            <DockPanel Grid.Row="0" LastChildFill="False">
+                                <TextBlock Text="JUEGOS DESTACADOS"
+                                           FontSize="25"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left"/>
 
-                            <TextBlock Grid.Row="0"
-                                       Text="JUEGOS DESTACADOS"
-                                       FontSize="25"
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtEstadoVoz"
+                                           Text="Voz: esperando..."
+                                           Foreground="#475569"
+                                           FontSize="13"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
 
-
-                            <!-- TARJETAS DE JUEGOS -->
-
-                            <UniformGrid Grid.Row="1"
-                                         Columns="3">
-
-
-                                <!-- THE WITCHER 3 -->
-
-                                <Border BorderBrush="#CBD5E1"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Margin="8"
-                                        Padding="10">
-
-                                    <StackPanel>
-
-                                        <Border Height="190"
-                                                Background="#DDE5EE"
-                                                CornerRadius="5">
-
-                                            <Image Source="pack://application:,,,/PortalVideojuegos;component/witcher3.jpg"
-                                                   Stretch="UniformToFill"/>
-
-                                        </Border>
-
-                                        <TextBlock Text="The Witcher 3: Wild Hunt"
-                                                   FontSize="17"
-                                                   FontWeight="Bold"
-                                                   Margin="0,12,0,5"
-                                                   TextWrapping="Wrap"/>
-
-                                        <TextBlock Text="RPG · Acción · Aventura"
-                                                   Foreground="#2563EB"
-                                                   Margin="0,0,0,8"/>
-
-                                        <TextBlock Text="Una aventura épica en un enorme mundo abierto."
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,0,0,10"/>
-
-                                        <Button Content="Ver juego  →"
-                                                Height="35"
-                                                Background="#2563EB"
-                                                Foreground="White"
-                                                FontWeight="Bold"/>
-
-                                    </StackPanel>
-
-                                </Border>
-
-
-                                <!-- RED DEAD REDEMPTION 2 -->
-
-                                <Border BorderBrush="#CBD5E1"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Margin="8"
-                                        Padding="10">
-
-                                    <StackPanel>
-
-                                        <Border Height="190"
-                                                Background="#DDE5EE"
-                                                CornerRadius="5">
-
-                                            <Image Source="pack://application:,,,/PortalVideojuegos;component/rdr2.jpg"
-                                                   Stretch="UniformToFill"/>
-
-                                        </Border>
-
-                                        <TextBlock Text="Red Dead Redemption 2"
-                                                   FontSize="17"
-                                                   FontWeight="Bold"
-                                                   Margin="0,12,0,5"
-                                                   TextWrapping="Wrap"/>
-
-                                        <TextBlock Text="Acción · Aventura"
-                                                   Foreground="#2563EB"
-                                                   Margin="0,0,0,8"/>
-
-                                        <TextBlock Text="Explora el Salvaje Oeste junto a Arthur Morgan."
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,0,0,10"/>
-
-                                        <Button Content="Ver juego  →"
-                                                Height="35"
-                                                Background="#2563EB"
-                                                Foreground="White"
-                                                FontWeight="Bold"/>
-
-                                    </StackPanel>
-
-                                </Border>
-
-
-                                <!-- EA SPORTS FC 24 -->
-
-                                <Border BorderBrush="#CBD5E1"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Margin="8"
-                                        Padding="10">
-
-                                    <StackPanel>
-
-                                        <Border Height="190"
-                                                Background="#DDE5EE"
-                                                CornerRadius="5">
-
-                                            <Image Source="pack://application:,,,/PortalVideojuegos;component/fc24.jpg"
-                                                   Stretch="UniformToFill"/>
-
-                                        </Border>
-
-                                        <TextBlock Text="EA Sports FC 24"
-                                                   FontSize="17"
-                                                   FontWeight="Bold"
-                                                   Margin="0,12,0,5"
-                                                   TextWrapping="Wrap"/>
-
-                                        <TextBlock Text="Deportes · Fútbol"
-                                                   Foreground="#2563EB"
-                                                   Margin="0,0,0,8"/>
-
-                                        <TextBlock Text="Disfruta del fútbol con equipos y jugadores reales."
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,0,0,10"/>
-
-                                        <Button Content="Ver juego  →"
-                                                Height="35"
-                                                Background="#2563EB"
-                                                Foreground="White"
-                                                FontWeight="Bold"/>
-
-                                    </StackPanel>
-
-                                </Border>
-
-                            </UniformGrid>
+                            <ScrollViewer Grid.Row="1"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <WrapPanel x:Name="panelJuegos"
+                                           Orientation="Horizontal"/>
+                            </ScrollViewer>
 
                         </Grid>
 
@@ -370,11 +247,7 @@
 
                 </Grid>
 
-
-                <!-- ============================= -->
                 <!-- PIE -->
-                <!-- ============================= -->
-
                 <Border Grid.Row="3"
                         Background="#172337"
                         CornerRadius="0,0,8,8">

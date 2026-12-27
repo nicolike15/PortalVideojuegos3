@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Catalogo.Componentes/Catalogo.Componentes.csproj" Id="668b0a07-1ea2-4cea-aea4-4d110858c63c" />
   <Project Path="PortalVideojuegos/PortalVideojuegos.csproj" />
 </Solution>
