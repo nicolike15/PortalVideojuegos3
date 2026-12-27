@@ -1,0 +1,25 @@
+﻿<Window x:Class="PortalVideojuegos.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PortalVideojuegos"
+        mc:Ignorable="d"
+        Title="Portal de Videojuegos - Acceso" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+
+    <Grid>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
+            <TextBlock Text="PORTAL DE VIDEOJUEGOS" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+            <TextBlock Text="Usuario:" Margin="0,0,0,5"/>
+            <TextBox x:Name="txtUsuario" Height="25" Margin="0,0,0,10"/>
+
+            <TextBlock Text="Contraseña:" Margin="0,0,0,5"/>
+            <PasswordBox x:Name="txtContrasena" Height="25" Margin="0,0,0,15"/>
+
+            <Button Content="Iniciar Sesión" Click="IniciarSesion_Click" Height="34" Margin="0,0,0,8"/>
+            <Button Content="Nuevo usuario" Click="NuevoUsuario_Click" Height="34" Margin="0,0,0,8"/>
+            <Button Content="Salir" Click="Salir_Click" Height="30"/>
+        </StackPanel>
+    </Grid>
+</Window>
