@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Speech.Recognition;
 using System.Speech.Synthesis;
@@ -10,14 +11,17 @@ namespace PortalVideojuegos
 {
     public partial class MainWindow : Window
     {
-        private readonly List<CarritoEventArgs> _carrito = new();
+        private readonly ObservableCollection<CarritoEventArgs> _carrito = new();
         private readonly List<Juego> _juegos = new();
         private SpeechRecognitionEngine? _reconocedor;
         private readonly SpeechSynthesizer _voz = new();
+        private CarritoWindow? _ventanaCarrito;
 
         public MainWindow()
         {
             InitializeComponent();
+            _carrito.CollectionChanged += (_, _) => ActualizarResumenCarrito();
+            Closed += (_, _) => LimpiarVoz();
             CargarCatalogo();
             InicializarVoz();
         }
@@ -26,7 +30,14 @@ namespace PortalVideojuegos
         {
             panelJuegos.Children.Clear();
             _juegos.Clear();
-            _juegos.AddRange(DatabaseHelper.ObtenerJuegos());
+            try
+            {
+                _juegos.AddRange(DatabaseHelper.ObtenerJuegos());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo cargar el catálogo desde MySQL: {ex.Message}", "Error de conexión", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             foreach (var juego in _juegos)
             {
@@ -48,7 +59,6 @@ namespace PortalVideojuegos
         private void Tarjeta_AgregadoAlCarrito(object? sender, CarritoEventArgs e)
         {
             _carrito.Add(e);
-            ActualizarResumenCarrito();
             Hablar($"Añadido {e.Titulo}");
         }
 
@@ -60,54 +70,79 @@ namespace PortalVideojuegos
 
         private void VerCarrito_Click(object sender, RoutedEventArgs e)
         {
-            // Si aún no has creado CarritoWindow.xaml, deja este MessageBox
-            // o sustitúyelo por: new CarritoWindow(_carrito) { Owner = this }.ShowDialog();
-            decimal total = _carrito.Sum(x => x.Precio);
-            string detalle = _carrito.Count == 0
-                ? "El carrito está vacío."
-                : string.Join("\n", _carrito.Select(x => $"• {x.Titulo} ({x.Plataforma}) - {x.Precio:0.00} €"));
+            if (_ventanaCarrito != null)
+            {
+                _ventanaCarrito.Activate();
+                return;
+            }
 
-            MessageBox.Show($"{detalle}\n\nTotal: {total:0.00} €", "Carrito", MessageBoxButton.OK, MessageBoxImage.Information);
-            ActualizarResumenCarrito();
+            _ventanaCarrito = new CarritoWindow(_carrito) { Owner = this };
+            _ventanaCarrito.Closed += (_, _) => _ventanaCarrito = null;
+            _ventanaCarrito.Show();
         }
 
         private void InicializarVoz()
         {
             try
             {
-                _reconocedor = new SpeechRecognitionEngine();
-                var choices = new Choices("añadir primero", "ver carrito");
-                var grammar = new Grammar(new GrammarBuilder(choices));
-                _reconocedor.LoadGrammar(grammar);
-                _reconocedor.SetInputToDefaultAudioDevice();
-
-                _reconocedor.SpeechRecognized += (_, args) =>
+                // Se usa el reconocedor en español instalado en Windows.
+                var info = SpeechRecognitionEngine.InstalledRecognizers()
+                    .FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
+                if (info == null)
                 {
-                    Dispatcher.Invoke(() =>
-                    {
-                        txtEstadoVoz.Text = $"Reconocido: {args.Result.Text}";
-                        if (args.Result.Text == "añadir primero" && _juegos.Count > 0)
-                        {
-                            var j = _juegos[0];
-                            Tarjeta_AgregadoAlCarrito(this, new CarritoEventArgs(j.Id, j.Titulo, j.Plataforma, j.Precio));
-                        }
-                        else if (args.Result.Text == "ver carrito")
-                        {
-                            VerCarrito_Click(this, new RoutedEventArgs());
-                        }
-                    });
-                };
+                    txtEstadoVoz.Text = "Voz no disponible: falta el reconocimiento de voz en español";
+                    return;
+                }
 
-                _reconocedor.SpeechRecognitionRejected += (_, _) =>
-                    Dispatcher.Invoke(() => txtEstadoVoz.Text = "Interacción no reconocida");
-
+                _reconocedor = new SpeechRecognitionEngine(info);
+                var ordenes = new Choices("añadir al carrito", "añadir primero", "ver carrito", "cerrar carrito", "vaciar carrito");
+                _reconocedor.LoadGrammar(new Grammar(new GrammarBuilder(ordenes) { Culture = info.Culture }));
+                _reconocedor.SetInputToDefaultAudioDevice();
+                _reconocedor.SpeechRecognized += (_, args) =>
+                    Dispatcher.BeginInvoke(() => EjecutarOrden(args.Result.Text, args.Result.Confidence));
+                _reconocedor.SpeechRecognitionRejected += (_, _) => Dispatcher.BeginInvoke(MostrarNoReconocida);
                 _reconocedor.RecognizeAsync(RecognizeMode.Multiple);
+                txtEstadoVoz.Text = "Voz: escuchando...";
             }
-            catch
+            catch (Exception)
             {
                 txtEstadoVoz.Text = "Voz no disponible en este equipo";
             }
         }
+
+        private void EjecutarOrden(string orden, float confianza)
+        {
+            if (confianza < 0.6f)
+            {
+                MostrarNoReconocida();
+                return;
+            }
+
+            txtEstadoVoz.Text = $"Reconocido: {orden}";
+            switch (orden)
+            {
+                case "añadir al carrito":
+                case "añadir primero":
+                    if (_juegos.Count == 0) return;
+                    // Añade el primer juego que aún no esté en el carrito.
+                    var j = _juegos.FirstOrDefault(x => _carrito.All(c => c.JuegoId != x.Id)) ?? _juegos[0];
+                    Tarjeta_AgregadoAlCarrito(this, new CarritoEventArgs(j.Id, j.Titulo, j.Plataforma, j.Precio));
+                    break;
+                case "ver carrito":
+                    VerCarrito_Click(this, new RoutedEventArgs());
+                    Hablar("Carrito abierto");
+                    break;
+                case "cerrar carrito":
+                    _ventanaCarrito?.Close();
+                    break;
+                case "vaciar carrito":
+                    _carrito.Clear();
+                    Hablar("Carrito vacío");
+                    break;
+            }
+        }
+
+        private void MostrarNoReconocida() => txtEstadoVoz.Text = "Interacción no reconocida";
 
         private void Hablar(string texto)
         {

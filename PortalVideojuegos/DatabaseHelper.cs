@@ -54,43 +54,27 @@ namespace PortalVideojuegos
             command.ExecuteNonQuery();
         }
 
+        /// <summary>Lee todos los juegos de la tabla Juegos. Si MySQL falla, lanza la excepción a quien llama.</summary>
         public static List<Juego> ObtenerJuegos()
         {
-            try
+            var lista = new List<Juego>();
+            using var connection = new MySqlConnection(ConnectionString);
+            connection.Open();
+            const string sql = "SELECT id, titulo, plataforma, precio, caratula FROM Juegos ORDER BY id";
+            using var command = new MySqlCommand(sql, connection);
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
             {
-                var lista = new List<Juego>();
-                using var connection = new MySqlConnection(ConnectionString);
-                connection.Open();
-                const string sql = "SELECT id, titulo, plataforma, precio, caratula FROM Juegos ORDER BY id";
-                using var command = new MySqlCommand(sql, connection);
-                using var reader = command.ExecuteReader();
-                while (reader.Read())
+                lista.Add(new Juego
                 {
-                    lista.Add(new Juego
-                    {
-                        Id = reader.GetInt32("id"),
-                        Titulo = reader.GetString("titulo"),
-                        Plataforma = reader.GetString("plataforma"),
-                        Precio = reader.GetDecimal("precio"),
-                        Caratula = reader.GetString("caratula")
-                    });
-                }
-                if (lista.Count > 0) return lista;
+                    Id = reader.GetInt32("id"),
+                    Titulo = reader.GetString("titulo"),
+                    Plataforma = reader.GetString("plataforma"),
+                    Precio = reader.GetDecimal("precio"),
+                    Caratula = reader.GetString("caratula")
+                });
             }
-            catch
-            {
-                // Fallback si MySQL no está disponible en el equipo
-            }
-
-            return new List<Juego>
-            {
-                new() { Id = 1, Titulo = "EA Sports FC 24", Plataforma = "PS5", Precio = 59.99m, Caratula = "fc24.jpg" },
-                new() { Id = 2, Titulo = "Red Dead Redemption 2", Plataforma = "PC", Precio = 39.99m, Caratula = "rdr2.jpg" },
-                new() { Id = 3, Titulo = "The Witcher 3", Plataforma = "Xbox Series X", Precio = 29.99m, Caratula = "witcher3.jpg" },
-                new() { Id = 4, Titulo = "Cyberpunk 2077", Plataforma = "PC", Precio = 49.99m, Caratula = "fc24.jpg" },
-                new() { Id = 5, Titulo = "Elden Ring", Plataforma = "PS5", Precio = 59.99m, Caratula = "rdr2.jpg" },
-                new() { Id = 6, Titulo = "Zelda: Tears of the Kingdom", Plataforma = "Switch", Precio = 59.99m, Caratula = "witcher3.jpg" }
-            };
+            return lista;
         }
     }
 }

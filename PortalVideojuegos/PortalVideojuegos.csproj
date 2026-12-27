@@ -12,9 +12,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Remove="fc24.jpg; rdr2.jpg; witcher3.jpg" />
     <ProjectReference Include="..\Catalogo.Componentes\Catalogo.Componentes.csproj" />
-    <Resource Include="fc24.jpg; rdr2.jpg; witcher3.jpg" CopyToOutputDirectory="Always" />
+    <None Update="*.jpg;*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
 

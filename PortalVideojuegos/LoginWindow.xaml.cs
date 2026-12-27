@@ -90,11 +90,6 @@ namespace PortalVideojuegos
                 MessageBox.Show($"No se pudo crear el usuario: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-        private void AccesoPruebas_Click(object sender, RoutedEventArgs e)
-        {
-            new MainWindow().Show();
-            Close();
-        }
 
         private void Salir_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
     }
